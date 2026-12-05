@@ -11,8 +11,9 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
-# Install uv only in the builder stage.
-RUN python -m pip install --no-cache-dir uv
+# Install uv only in the builder stage (pinned by CI via --build-arg).
+ARG UV_VERSION=0.12.8
+RUN python -m pip install --no-cache-dir "uv==${UV_VERSION}"
 
 # Install project dependencies.
 COPY pyproject.toml uv.lock README.md ./
