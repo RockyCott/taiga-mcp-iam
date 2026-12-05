@@ -1,0 +1,25 @@
+{% extends "outcome.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block outcome_title %}{{ title }}{% endblock %}
+{% block outcome_lead %}{{ what }}{% endblock %}
+{% block outcome_tone %}icon-tile-error{% endblock %}
+{% block outcome_icon %}{{ icon("alert") }}{% endblock %}
+
+{% block outcome_details %}
+<div class="outcome-details">
+  <p>{{ meaning }}</p>
+  <h2>Next steps</h2>
+  <p>{{ next }}</p>
+  {% if retry_url %}
+  <a class="button button-primary" href="{{ retry_url }}">{{ icon("refresh") }} Try again</a>
+  {% endif %}
+</div>
+
+{% if detail %}
+<details class="error-details">
+  <summary>Technical details</summary>
+  <p>{{ detail }}</p>
+</details>
+{% endif %}
+<p class="supporting">Response code <code>{{ status_code }}</code></p>
+{% endblock %}

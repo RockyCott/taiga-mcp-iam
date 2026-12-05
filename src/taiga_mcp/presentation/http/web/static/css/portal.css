@@ -1,0 +1,951 @@
+/* Taiga MCP IAM browser screens · layout, components and compositions */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  min-block-size: 100vh;
+  flex-direction: column;
+  margin: 0;
+  background: var(--bloom-background);
+  color: var(--bloom-on-surface);
+  font: var(--bloom-text-body)/1.55 var(--bloom-font-body);
+  overflow-wrap: anywhere;
+}
+
+:where(h1, h2, h3, p, dl, dd, ol) {
+  margin: 0;
+}
+
+:where(h1, h2, h3) {
+  font-family: var(--bloom-font-heading);
+  font-weight: 700;
+}
+
+h1 {
+  font-size: var(--bloom-text-title);
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--bloom-text-section);
+  line-height: 1.4;
+}
+
+h3 {
+  font-size: var(--bloom-text-body);
+  line-height: 1.45;
+}
+
+code {
+  padding-inline: var(--bloom-space-1);
+  border-radius: var(--bloom-radius-xs);
+  background: var(--bloom-surface-high);
+  color: var(--bloom-on-surface);
+  font: var(--bloom-text-compact)/1.55 var(--bloom-font-code);
+}
+
+:focus-visible {
+  outline: var(--bloom-outline-focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none;
+}
+
+.sr-only,
+.skip-link:not(:focus) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sr-only {
+  margin: -1px;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--bloom-space-2);
+  inset-inline-start: var(--bloom-space-2);
+  padding: var(--bloom-space-3) var(--bloom-space-4);
+  border-radius: var(--bloom-radius-sm);
+  background: var(--bloom-inverse-surface);
+  color: var(--bloom-on-inverse-surface);
+}
+
+.shell {
+  inline-size: min(100%, 76rem);
+  margin-inline: auto;
+  padding-inline: var(--bloom-gutter);
+}
+
+.app-bar {
+  border-block-end: 1px solid var(--bloom-outline-variant);
+  background: var(--bloom-surface);
+}
+
+.app-bar-inner,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--bloom-space-3);
+}
+
+.app-bar-inner {
+  min-block-size: var(--bloom-app-bar-height);
+  justify-content: space-between;
+  padding-block: var(--bloom-space-2);
+}
+
+.brand {
+  font: 700 var(--bloom-text-card)/1.4 var(--bloom-font-heading);
+  letter-spacing: .035em;
+}
+
+.brand-mark {
+  flex: none;
+  padding: var(--bloom-space-1);
+  border-radius: var(--bloom-radius-sm);
+  background: var(--bloom-primary-container);
+  color: var(--bloom-on-primary-container);
+  fill: currentColor;
+}
+
+.brand-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.brand-mark .brand-u {
+  stroke-width: 3;
+}
+
+.app-name,
+.supporting,
+.footer-credit {
+  color: var(--bloom-muted);
+  font-size: var(--bloom-text-supporting);
+  line-height: 1.45;
+}
+
+.app-name,
+.supporting {
+  font-weight: 600;
+}
+
+.page-content {
+  flex: 1;
+  padding-block: var(--bloom-space-10) var(--bloom-space-12);
+  scroll-margin-block: var(--bloom-space-2);
+}
+
+.footer-credit {
+  padding-block: var(--bloom-space-4);
+  border-block-start: 1px solid var(--bloom-outline-variant);
+  text-align: end;
+}
+
+/* Shared surfaces, actions and feedback */
+.surface {
+  min-inline-size: 0;
+  border: 1px solid var(--bloom-outline-variant);
+  border-radius: var(--bloom-radius-lg);
+  background: var(--bloom-surface);
+}
+
+.icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-tile {
+  display: inline-grid;
+  inline-size: var(--bloom-control-height);
+  block-size: var(--bloom-control-height);
+  flex: none;
+  place-items: center;
+  border-radius: var(--bloom-radius-md);
+  background: var(--bloom-primary-container);
+  color: var(--bloom-on-primary-container);
+}
+
+.icon-tile .icon {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.icon-tile-success {
+  background: var(--bloom-success-container);
+  color: var(--bloom-success);
+}
+
+.icon-tile-error {
+  background: var(--bloom-error-container);
+  color: var(--bloom-error);
+}
+
+.button {
+  display: inline-flex;
+  min-block-size: var(--bloom-control-height);
+  align-items: center;
+  justify-content: center;
+  gap: var(--bloom-space-2);
+  padding: var(--bloom-space-3) var(--bloom-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--bloom-radius-md);
+  font: 600 var(--bloom-text-compact)/1.4 var(--bloom-font-body);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--bloom-duration-fast) var(--bloom-ease),
+              color var(--bloom-duration-fast) var(--bloom-ease),
+              border-color var(--bloom-duration-fast) var(--bloom-ease);
+}
+
+.button-primary {
+  background-color: var(--bloom-primary);
+  color: var(--bloom-on-primary);
+}
+
+.button-primary:hover {
+  background-color: var(--bloom-primary-hover);
+}
+
+.button-primary:active {
+  background-color: var(--bloom-primary-pressed);
+}
+
+.button-quiet {
+  background-color: transparent;
+  color: var(--bloom-primary);
+}
+
+.button-quiet:hover {
+  background-color: var(--bloom-state-hover);
+}
+
+.button-quiet:active {
+  background-color: var(--bloom-state-pressed);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  border-color: var(--bloom-outline-variant);
+  background-color: var(--bloom-disabled-container);
+  color: var(--bloom-on-disabled);
+  cursor: default;
+}
+
+.button[aria-disabled="true"] .icon {
+  display: none;
+}
+
+.status {
+  display: inline-flex;
+  min-block-size: 1.5rem;
+  align-items: center;
+  justify-self: start;
+  gap: var(--bloom-space-1);
+  padding: var(--bloom-space-1) var(--bloom-space-2);
+  border-radius: var(--bloom-radius-full);
+  font-size: var(--bloom-text-caption);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.status .icon,
+.credential-note .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.status-neutral {
+  background: var(--bloom-neutral-container);
+  color: var(--bloom-neutral);
+}
+
+.status-warning {
+  background: var(--bloom-warning-container);
+  color: var(--bloom-warning);
+}
+
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bloom-space-2);
+  padding: var(--bloom-space-3);
+  border-radius: var(--bloom-radius-md);
+  font-size: var(--bloom-text-compact);
+  line-height: 1.5;
+}
+
+.callout-info {
+  background: var(--bloom-info-container);
+  color: var(--bloom-info);
+}
+
+.callout code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* Linking form */
+.connect-layout {
+  display: grid;
+  align-content: center;
+  gap: var(--bloom-space-6);
+  max-inline-size: 73rem;
+}
+
+.connect-intro {
+  min-inline-size: 0;
+}
+
+.connect-intro h1 {
+  font-size: var(--bloom-text-display);
+  line-height: 1.15;
+}
+
+.connect-intro > p,
+.page-heading > p {
+  max-inline-size: 65ch;
+  margin-block-start: var(--bloom-space-3);
+  color: var(--bloom-on-surface-variant);
+}
+
+.connect-intro > p {
+  max-inline-size: 39ch;
+}
+
+.bloom-art {
+  display: none;
+}
+
+.connect-card {
+  align-self: center;
+  padding: var(--bloom-space-5);
+  border-radius: var(--bloom-radius-xl);
+  box-shadow: var(--bloom-shadow-1);
+}
+
+.connect-card-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--bloom-space-3);
+  margin-block-end: var(--bloom-space-5);
+}
+
+.methods {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.methods legend,
+.field label {
+  margin-block-end: var(--bloom-space-2);
+  padding: 0;
+  font-size: var(--bloom-text-compact);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.method-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--bloom-space-1);
+  padding: var(--bloom-space-1);
+  border: 1px solid var(--bloom-outline);
+  border-radius: var(--bloom-radius-md);
+  background: var(--bloom-surface-low);
+}
+
+.method-switch label {
+  display: grid;
+  min-block-size: var(--bloom-touch-target);
+  align-content: center;
+  padding: var(--bloom-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--bloom-radius-sm);
+  color: var(--bloom-on-surface-variant);
+  font-size: var(--bloom-text-compact);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--bloom-duration-normal) var(--bloom-ease);
+}
+
+.method-switch label:hover {
+  background-color: var(--bloom-state-hover);
+}
+
+.method-switch label:active {
+  background-color: var(--bloom-state-pressed);
+}
+
+#m-pw:checked ~ .method-switch label[for="m-pw"],
+#m-token:checked ~ .method-switch label[for="m-token"] {
+  border-color: var(--bloom-primary);
+  background-color: var(--bloom-primary-container);
+  color: var(--bloom-on-primary-container);
+}
+
+#m-pw:focus-visible ~ .method-switch label[for="m-pw"],
+#m-token:focus-visible ~ .method-switch label[for="m-token"] {
+  outline: var(--bloom-outline-focus);
+  outline-offset: 2px;
+}
+
+/* Inactive forms stay out of the reading order and submit only their own fields. */
+.method-form {
+  display: none;
+  gap: var(--bloom-space-4);
+  margin-block-start: var(--bloom-space-5);
+}
+
+#m-pw:checked ~ #password-form,
+#m-token:checked ~ #token-form {
+  display: grid;
+}
+
+.method-form .button-primary,
+.decision-card .button-primary {
+  inline-size: 100%;
+  margin-block-start: var(--bloom-space-1);
+}
+
+.field {
+  min-inline-size: 0;
+}
+
+.field label {
+  display: block;
+}
+
+.field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--bloom-control-height);
+  padding: var(--bloom-space-2) var(--bloom-space-3);
+  border: 1px solid var(--bloom-outline);
+  border-radius: var(--bloom-radius-md);
+  background-color: var(--bloom-surface);
+  color: var(--bloom-on-surface);
+  font: inherit;
+}
+
+.field input[readonly] {
+  background: var(--bloom-surface-low);
+}
+
+.field input:disabled {
+  background: var(--bloom-disabled-container);
+  color: var(--bloom-on-disabled);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--bloom-error);
+}
+
+.control {
+  display: flex;
+  align-items: stretch;
+  gap: var(--bloom-space-2);
+}
+
+.control .visibility-toggle {
+  flex: none;
+}
+
+.visibility-toggle {
+  min-inline-size: var(--bloom-touch-target);
+  padding-inline: var(--bloom-space-2);
+  border-color: var(--bloom-outline-variant);
+}
+
+.visibility-toggle .icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.visibility-toggle .eye-slash {
+  display: none;
+}
+
+.visibility-toggle[aria-pressed="true"] .eye-slash {
+  display: inline;
+}
+
+.field-help,
+.credential-note {
+  margin-block-start: var(--bloom-space-2);
+  color: var(--bloom-muted);
+  font-size: var(--bloom-text-supporting);
+  line-height: 1.45;
+}
+
+.caps {
+  color: var(--bloom-warning);
+}
+
+.credential-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bloom-space-2);
+  margin-block-start: var(--bloom-space-4);
+  padding-block-start: var(--bloom-space-4);
+  border-block-start: 1px solid var(--bloom-outline-variant);
+}
+
+/* Decorative Bloom composition. Only the smallest foreground petals respond. */
+.bloom-art {
+  position: relative;
+  inline-size: min(100%, 27.5rem);
+  aspect-ratio: 2.05;
+  margin-block-start: var(--bloom-space-8);
+  overflow: clip;
+  isolation: isolate;
+  border: 1px solid var(--bloom-outline-variant);
+  border-radius: var(--bloom-radius-xl);
+  background: var(--bloom-surface-low);
+  --swarm-x: 0px;
+  --swarm-y: 0px;
+}
+
+.bloom-art > span {
+  position: absolute;
+}
+
+.art-sun {
+  inline-size: 22%;
+  aspect-ratio: 1;
+  inset-block-start: 13%;
+  inset-inline-start: 59%;
+  border-radius: 50%;
+  background: var(--bloom-illustration-sun);
+}
+
+.art-orbit {
+  border: 1px solid var(--bloom-brand-soft);
+  border-radius: 50%;
+  rotate: -17deg;
+}
+
+.art-orbit-outer {
+  inset: 23% 8% 15% 6%;
+}
+
+.art-orbit-inner {
+  inset: 29% 12% 21% 10%;
+}
+
+.art-leaf {
+  display: block;
+  border-radius: 100% 12% 94% 10%;
+}
+
+.art-leaf-sage {
+  inline-size: 57%;
+  block-size: 52%;
+  inset-block-end: -11%;
+  inset-inline-start: -5%;
+  rotate: 16deg;
+  background: var(--bloom-illustration-sage);
+}
+
+.art-leaf-peach {
+  inline-size: 61%;
+  block-size: 65%;
+  inset-block-end: -15%;
+  inset-inline-end: -6%;
+  rotate: -19deg;
+  background: var(--bloom-illustration-peach);
+}
+
+.art-leaf-ivory {
+  inline-size: 32%;
+  block-size: 40%;
+  inset-block-end: -8%;
+  inset-inline-start: 31%;
+  rotate: 21deg;
+  background: var(--bloom-surface);
+}
+
+.art-petal {
+  inline-size: 6%;
+  aspect-ratio: 1.7;
+  border-radius: 100% 15% 100% 15%;
+  transform: translate(var(--swarm-x), var(--swarm-y));
+  transition: transform var(--bloom-duration-slow) var(--bloom-ease);
+}
+
+.art-petal-first {
+  inset-block-start: 28%;
+  inset-inline-start: 23%;
+  rotate: 35deg;
+  background: var(--bloom-brand-soft);
+}
+
+.art-petal-second {
+  inset-block-start: 52%;
+  inset-inline-start: 51%;
+  rotate: -27deg;
+  transform: translate(calc(var(--swarm-x) * .65), calc(var(--swarm-y) * .65));
+  background: var(--bloom-illustration-sage);
+}
+
+.art-petal-third {
+  inset-block-start: 14%;
+  inset-inline-start: 84%;
+  rotate: 19deg;
+  transform: translate(calc(var(--swarm-x) * -.6), calc(var(--swarm-y) * -.6));
+  background: var(--bloom-brand-soft);
+}
+
+/* Workflow review */
+.review-layout {
+  display: grid;
+  align-content: start;
+  gap: var(--bloom-space-6);
+}
+
+.page-heading h1 {
+  text-wrap: initial;
+}
+
+.stages {
+  display: grid;
+  gap: var(--bloom-space-1);
+  margin: 0;
+  padding: var(--bloom-space-2);
+  border: 1px solid var(--bloom-outline-variant);
+  border-radius: var(--bloom-radius-lg);
+  background: var(--bloom-surface-low);
+  list-style: none;
+}
+
+.stages li {
+  display: flex;
+  min-block-size: var(--bloom-control-height);
+  align-items: center;
+  gap: var(--bloom-space-2);
+  padding: var(--bloom-space-2) var(--bloom-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--bloom-radius-md);
+  color: var(--bloom-on-surface-variant);
+  font-size: var(--bloom-text-compact);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.stages [aria-current="step"] {
+  border-color: var(--bloom-primary);
+  background: var(--bloom-primary-container);
+  color: var(--bloom-on-primary-container);
+}
+
+.stage-marker {
+  display: grid;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--bloom-outline-variant);
+  border-radius: var(--bloom-radius-full);
+  background: var(--bloom-surface);
+  font-size: var(--bloom-text-supporting);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-marker .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.stage-complete .stage-marker {
+  border-color: transparent;
+  background: var(--bloom-success-container);
+  color: var(--bloom-success);
+}
+
+[aria-current="step"] .stage-marker {
+  border-color: transparent;
+  background: var(--bloom-primary);
+  color: var(--bloom-on-primary);
+}
+
+.review-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bloom-space-5);
+}
+
+.review-card-heading {
+  display: grid;
+  gap: var(--bloom-space-1);
+  padding: var(--bloom-space-5);
+}
+
+.register-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bloom-space-1) var(--bloom-space-3);
+  padding: var(--bloom-space-2) var(--bloom-space-5);
+  border-block: 1px solid var(--bloom-outline-variant);
+  background: var(--bloom-surface-low);
+}
+
+.operation-list {
+  padding: 0;
+  list-style: none;
+}
+
+.operation-list li {
+  display: grid;
+  min-block-size: 3.25rem;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--bloom-space-2) var(--bloom-space-3);
+  padding: var(--bloom-space-3) var(--bloom-space-5);
+  font-size: var(--bloom-text-compact);
+  line-height: 1.5;
+}
+
+.operation-list li + li {
+  border-block-start: 1px solid var(--bloom-outline-variant);
+}
+
+.operation-list .status {
+  grid-column: 2;
+}
+
+.operation-number {
+  display: grid;
+  inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  place-items: center;
+  align-self: start;
+  border-radius: var(--bloom-radius-sm);
+  background: var(--bloom-surface-high);
+  color: var(--bloom-on-surface-variant);
+  font-size: var(--bloom-text-supporting);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.decision-card {
+  display: grid;
+  gap: var(--bloom-space-3);
+  padding: var(--bloom-space-5);
+}
+
+.decision-card > p {
+  color: var(--bloom-on-surface-variant);
+}
+
+.decision-card .callout {
+  margin-block-start: var(--bloom-space-1);
+}
+
+/* Confirmation and recovery */
+.outcome-layout {
+  display: grid;
+  align-content: center;
+  max-inline-size: 44rem;
+}
+
+.outcome-card {
+  display: grid;
+  gap: var(--bloom-space-5);
+  padding: var(--bloom-space-6);
+  border-radius: var(--bloom-radius-xl);
+  box-shadow: var(--bloom-shadow-1);
+}
+
+.outcome-heading {
+  display: grid;
+  justify-items: start;
+  gap: var(--bloom-space-3);
+}
+
+.outcome-heading h1 {
+  margin-block-start: var(--bloom-space-1);
+  text-wrap: initial;
+}
+
+.outcome-heading p,
+.outcome-details p,
+.error-details p {
+  color: var(--bloom-on-surface-variant);
+}
+
+.outcome-details {
+  display: grid;
+  justify-items: start;
+  gap: var(--bloom-space-2);
+  padding-block-start: var(--bloom-space-4);
+  border-block-start: 1px solid var(--bloom-outline-variant);
+}
+
+.outcome-details h2 {
+  font-size: var(--bloom-text-card);
+}
+
+.outcome-details > p + h2,
+.outcome-details .button {
+  margin-block-start: var(--bloom-space-2);
+}
+
+.plan-reference {
+  display: grid;
+  gap: var(--bloom-space-1);
+  padding: var(--bloom-space-3) var(--bloom-space-4);
+  border-radius: var(--bloom-radius-md);
+  background: var(--bloom-surface-low);
+}
+
+.plan-reference dt {
+  font-size: var(--bloom-text-supporting);
+  font-weight: 600;
+}
+
+.plan-reference code {
+  background: transparent;
+  padding: 0;
+  user-select: all;
+}
+
+.error-details {
+  border: 1px solid var(--bloom-outline);
+  border-radius: var(--bloom-radius-md);
+  background: var(--bloom-surface-low);
+}
+
+.error-details summary {
+  min-block-size: var(--bloom-touch-target);
+  padding: var(--bloom-space-3);
+  border-radius: inherit;
+  font-size: var(--bloom-text-compact);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-details summary:hover {
+  background: var(--bloom-state-hover);
+}
+
+.error-details p {
+  padding: 0 var(--bloom-space-3) var(--bloom-space-3);
+  font-size: var(--bloom-text-compact);
+}
+
+@media (max-width: 47.99rem) {
+  .page-content {
+    padding-block-start: var(--bloom-space-6);
+  }
+}
+
+@media (min-width: 30rem) {
+  .operation-list li {
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  }
+
+  .operation-list .status {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 48rem) {
+  .connect-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: clamp(var(--bloom-space-6), 4vw, var(--bloom-space-12));
+  }
+
+  .connect-intro {
+    align-self: center;
+  }
+
+  .bloom-art {
+    display: block;
+  }
+
+  .connect-card {
+    padding: clamp(var(--bloom-space-5), 3vw, var(--bloom-space-10));
+  }
+
+  .stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .review-grid {
+    grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr);
+    gap: var(--bloom-space-6);
+  }
+
+  .outcome-card {
+    padding: var(--bloom-space-10);
+  }
+}
+
+@media (forced-colors: active) {
+  .icon-tile,
+  .status,
+  .callout,
+  .stage-marker,
+  .plan-reference {
+    border: 1px solid CanvasText;
+  }
+
+  .button {
+    border-color: ButtonText;
+  }
+
+  .button:disabled,
+  .button[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .stages [aria-current="step"],
+  #m-pw:checked ~ .method-switch label[for="m-pw"],
+  #m-token:checked ~ .method-switch label[for="m-token"] {
+    border-color: Highlight;
+    color: LinkText;
+  }
+
+  .bloom-art {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .surface,
+  .visibility-toggle,
+  .stages {
+    border-color: var(--bloom-outline);
+  }
+}

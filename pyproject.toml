@@ -1,0 +1,89 @@
+[project]
+name = "taiga-mcp-iam"
+version = "0.1.0"
+description = "Secure multi-user Taiga MCP server"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Taiga MCP contributors" }]
+dependencies = [
+  "alembic==1.17.2",
+  "asyncpg==0.31.0",
+  "cryptography==50.0.0",
+  "fastapi==0.162.5",
+  "fastmcp==4.1.8",
+  "httpx==0.28.1",
+  "jinja2==3.1.6",
+  "orjson==3.11.6",
+  "pydantic==2.12.4",
+  "pydantic-settings==2.14.2",
+  "python-multipart==0.0.33",
+  "pyyaml==6.0.3",
+  "sqlalchemy[asyncio]==2.0.44",
+  "structlog==25.5.0",
+  "uvicorn[standard]==0.38.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "aiosqlite==0.21.0",
+  "mypy==1.18.2",
+  "pip-audit==2.9.0",
+  "pytest==9.0.3",
+  "pytest-asyncio==1.3.0",
+  "pytest-cov==7.0.0",
+  "respx==0.22.0",
+  "ruff==0.14.5",
+  "types-pyyaml==6.0.12.20250915",
+]
+
+[project.scripts]
+taiga-mcp = "taiga_mcp.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/taiga_mcp"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --cov=taiga_mcp --cov-report=term-missing"
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+  "integration: requires an integration dependency or ASGI stack",
+  "e2e: end-to-end scenario",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "RUF"]
+ignore = [
+  "B008",   # FastAPI dependencies intentionally use call defaults.
+  "E501",   # Long prompt/HTML literals are clearer unwrapped.
+  "S101",   # Assertions are used in tests.
+  "S104",   # Container entrypoint intentionally binds all interfaces.
+  "S105",   # Authentication scheme enum values are not credentials.
+  "S311",   # Non-cryptographic randomness is used only for retry jitter.
+  "UP047",  # Keep TypeVar syntax compatible with Python 3.12.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+packages = ["taiga_mcp"]
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["yaml.*"]
+ignore_missing_imports = true

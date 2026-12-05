@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "components/_icon.html" import icon %}
+{% from "components/_submit.html" import submit %}
+{% block title %}Review proposed changes{% endblock %}
+{% block page_layout %}review-layout{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+  <h1 id="review-title">Review proposed changes</h1>
+  <p>Review the Taiga actions your assistant prepared before approving the plan.</p>
+</header>
+
+<ol class="stages" role="list" aria-label="Workflow stages">
+  <li class="stage-complete"><span class="stage-marker" aria-hidden="true">{{ icon("check") }}</span>Plan prepared</li>
+  <li aria-current="step"><span class="stage-marker" aria-hidden="true">2</span>Review and approval</li>
+  <li><span class="stage-marker" aria-hidden="true">3</span>Execution in Taiga</li>
+</ol>
+
+<div class="review-grid">
+  <section class="surface review-card" aria-labelledby="workflow-name">
+    <header class="review-card-heading">
+      <p class="supporting">Workflow</p>
+      <h2 id="workflow-name">{{ workflow_name }}</h2>
+    </header>
+    {% if steps %}
+    <div class="register-heading">
+      <h3>Planned actions</h3>
+      <span class="supporting">{{ steps|length }} {{ 'action' if steps|length == 1 else 'actions' }}</span>
+    </div>
+    <ol class="operation-list" role="list">
+      {% for step in steps %}
+      <li>
+        <span class="operation-number" aria-hidden="true">{{ loop.index }}</span>
+        <span>{{ step }}</span>
+        <span class="status status-neutral">Pending</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </section>
+
+  <aside class="surface decision-card" aria-labelledby="decision-title">
+    <span class="status status-warning">{{ icon("info") }} Awaiting approval</span>
+    <h2 id="decision-title">Approve the plan</h2>
+    <p>Your approval applies to the actions listed in this plan.</p>
+
+    <form method="post" action="{{ url_for('approve_workflow', plan_id=plan_id).path }}" data-lock>
+      <input type="hidden" name="token" value="{{ token }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {{ submit("Approve plan", "Approving…", "check") }}
+    </form>
+
+    <div class="callout callout-info">
+      {{ icon("info") }}
+      <p>Your assistant applies the changes by calling <code>execute_workflow_plan</code>.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

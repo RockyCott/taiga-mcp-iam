@@ -1,0 +1,52 @@
+
+services:
+  app:
+    environment:
+      TAIGA_MCP_OIDC_INTERNAL_REALM_URL: http://keycloak:8080/realms/taiga-mcp
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.6.0
+    command: ["start-dev", "--import-realm"]
+
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Configure KEYCLOAK_ADMIN_PASSWORD}
+      TAIGA_MCP_DEMO_PASSWORD: ${TAIGA_MCP_DEMO_PASSWORD:?Run the local bootstrap script}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:8080}
+
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8080}:8080"
+
+    volumes:
+      - ./docker/keycloak/realm-taiga-mcp.json:/opt/keycloak/data/import/realm-taiga-mcp.json:ro
+      - taiga-mcp-keycloak:/opt/keycloak/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf 'GET /health/ready HTTP/1.0\r\n\r\n' >&3;
+          grep -q '200 OK' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+
+    restart: unless-stopped
+
+    networks:
+      frontend:
+        aliases:
+          - keycloak
+
+    security_opt:
+      - "no-new-privileges:true"
+
+volumes:
+  taiga-mcp-keycloak:

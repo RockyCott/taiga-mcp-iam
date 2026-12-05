@@ -1,0 +1,86 @@
+name: ${COMPOSE_PROJECT_NAME:-taiga-mcp-iam}
+
+x-app-environment: &app-environment
+  TAIGA_MCP_ENVIRONMENT: ${TAIGA_MCP_ENVIRONMENT:-production}
+  TAIGA_MCP_PUBLIC_BASE_URL: ${TAIGA_MCP_PUBLIC_BASE_URL:?Configure TAIGA_MCP_PUBLIC_BASE_URL}
+  TAIGA_MCP_DATABASE_URL: ${TAIGA_MCP_DATABASE_URL:-postgresql+asyncpg://${POSTGRES_USER:-taiga_mcp}:${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-taiga_mcp}}
+  TAIGA_MCP_TAIGA_BASE_URL: ${TAIGA_MCP_TAIGA_BASE_URL:?Configure TAIGA_MCP_TAIGA_BASE_URL}
+  TAIGA_MCP_TAIGA_WEB_URL: ${TAIGA_MCP_TAIGA_WEB_URL:?Configure TAIGA_MCP_TAIGA_WEB_URL}
+  TAIGA_MCP_ENCRYPTION_KEYS: ${TAIGA_MCP_ENCRYPTION_KEYS:?Configure TAIGA_MCP_ENCRYPTION_KEYS}
+  TAIGA_MCP_OIDC_REALM_URL: ${TAIGA_MCP_OIDC_REALM_URL:-http://localhost:8080/realms/taiga-mcp}
+  TAIGA_MCP_OIDC_INTERNAL_REALM_URL: ${TAIGA_MCP_OIDC_INTERNAL_REALM_URL:-}
+  TAIGA_MCP_OIDC_JWKS_URL: ${TAIGA_MCP_OIDC_JWKS_URL:-}
+  TAIGA_MCP_OIDC_AUDIENCE: ${TAIGA_MCP_OIDC_AUDIENCE:-taiga-mcp}
+  TAIGA_MCP_REQUIRED_SCOPES: ${TAIGA_MCP_REQUIRED_SCOPES:-openid,profile,email,taiga:read}
+  TAIGA_MCP_AUTH_REQUIRED: ${TAIGA_MCP_AUTH_REQUIRED:-true}
+  TAIGA_MCP_AUTH_PROVIDER: ${TAIGA_MCP_AUTH_PROVIDER:-keycloak}
+  TAIGA_MCP_BIND_ADDRESS: ${TAIGA_MCP_BIND_ADDRESS:-127.0.0.1}
+  TAIGA_MCP_LOCAL_USERNAME: ${TAIGA_MCP_LOCAL_USERNAME:-}
+  TAIGA_MCP_LOCAL_PASSWORD: ${TAIGA_MCP_LOCAL_PASSWORD:-}
+  TAIGA_MCP_LOCAL_MCP_TOKEN: ${TAIGA_MCP_LOCAL_MCP_TOKEN:-}
+  TAIGA_MCP_ALLOWED_HOSTS: ${TAIGA_MCP_ALLOWED_HOSTS:?Configure TAIGA_MCP_ALLOWED_HOSTS}
+  TAIGA_MCP_ALLOWED_ORIGINS: ${TAIGA_MCP_ALLOWED_ORIGINS:-}
+  TAIGA_MCP_DEFAULT_LANGUAGE: ${TAIGA_MCP_DEFAULT_LANGUAGE:-en}
+  TAIGA_MCP_LOG_LEVEL: ${TAIGA_MCP_LOG_LEVEL:-INFO}
+  TAIGA_MCP_TRUSTED_PROXY_IPS: ${TAIGA_MCP_TRUSTED_PROXY_IPS:-127.0.0.1}
+  TAIGA_MCP_REQUEST_TIMEOUT_SECONDS: ${TAIGA_MCP_REQUEST_TIMEOUT_SECONDS:-15}
+  TAIGA_MCP_RATE_LIMIT_PER_MINUTE: ${TAIGA_MCP_RATE_LIMIT_PER_MINUTE:-120}
+
+services:
+  postgres:
+    image: postgres:17.7-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-taiga_mcp}
+      POSTGRES_USER: ${POSTGRES_USER:-taiga_mcp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}
+    volumes:
+      - taiga-mcp-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+
+  migrate:
+    image: ${TAIGA_MCP_IMAGE:-taiga-mcp-iam:local}
+    environment: *app-environment
+    entrypoint: ["alembic"]
+    command: ["upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+
+  app:
+    image: ${TAIGA_MCP_IMAGE:-taiga-mcp-iam:local}
+    environment: *app-environment
+    ports:
+      - "${TAIGA_MCP_BIND_ADDRESS:-127.0.0.1}:${TAIGA_MCP_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks: [frontend, backend]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  taiga-mcp-postgres:
+
+networks:
+  frontend:
+  backend:
+    internal: true

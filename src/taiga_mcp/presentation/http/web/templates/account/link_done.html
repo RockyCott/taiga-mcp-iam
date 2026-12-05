@@ -1,0 +1,13 @@
+{% extends "outcome.html" %}
+{% block title %}Taiga account connected{% endblock %}
+{% block outcome_title %}Taiga account connected{% endblock %}
+{% block outcome_lead %}
+Your assistant can now access the projects available to <strong>{{ taiga_username }}</strong>.
+{% endblock %}
+
+{% block outcome_details %}
+<div class="outcome-details">
+  <h2>Return to your conversation</h2>
+  <p>Ask your assistant to check the connection and list your projects.</p>
+</div>
+{% endblock %}

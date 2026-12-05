@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "components/_icon.html" import icon %}
+{% from "components/_password.html" import password %}
+{% from "components/_submit.html" import submit %}
+{% block title %}Connect your Taiga account{% endblock %}
+{% block page_layout %}connect-layout{% endblock %}
+
+{% macro link_fields(method) %}
+<input type="hidden" name="challenge" value="{{ challenge }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="method" value="{{ method }}">
+{% endmacro %}
+
+{% block content %}
+<div class="connect-intro">
+  <h1>Connect your Taiga account</h1>
+  <p>Work with Taiga projects, stories, and tasks from your assistant.</p>
+  {% include "components/_bloom_art.html" %}
+</div>
+
+<section class="surface connect-card" aria-labelledby="form-title">
+  <div class="connect-card-heading">
+    <span class="icon-tile" aria-hidden="true">{{ icon("lock") }}</span>
+    <h2 id="form-title">Connection details</h2>
+  </div>
+
+  <fieldset class="methods" data-lock>
+    <legend>Choose how to connect</legend>
+    <input class="sr-only" type="radio" id="m-pw" name="connection-method" value="password"
+           aria-controls="password-form" checked>
+    <input class="sr-only" type="radio" id="m-token" name="connection-method" value="application_token"
+           aria-controls="token-form">
+
+    <div class="method-switch">
+      <label for="m-pw">Password</label>
+      <label for="m-token">Application token</label>
+    </div>
+
+    <form class="method-form" id="password-form" method="post" action="{{ url_for('complete_account_link').path }}">
+      {{ link_fields("password") }}
+
+      <div class="field">
+        <label for="username">Taiga username</label>
+        <input id="username" name="username" autocomplete="username"
+               aria-required="true" autocapitalize="off" spellcheck="false">
+      </div>
+      {{ password("password", "password", "Taiga password", "current-password") }}
+      {{ submit("Connect my account", "Connecting…") }}
+    </form>
+
+    <form class="method-form" id="token-form" method="post" action="{{ url_for('complete_account_link').path }}">
+      {{ link_fields("application_token") }}
+
+      {{ password("application_token", "application_token", "Taiga application token", "off",
+                  "Generate an application token in your Taiga account settings.") }}
+      {{ submit("Connect my account", "Connecting…") }}
+    </form>
+  </fieldset>
+
+  <p class="credential-note">
+    {{ icon("lock") }}
+    <span>The server uses your password to sign in to Taiga and stores the resulting session credentials encrypted.</span>
+  </p>
+</section>
+{% endblock %}

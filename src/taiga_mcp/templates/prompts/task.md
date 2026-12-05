@@ -1,0 +1,16 @@
+## Objective
+
+{CONFIRMED_TECHNICAL_OUTCOME}
+
+## Scope
+
+- {CHANGE}
+- {RELEVANT_CONSTRAINT}
+
+## Validation
+
+- {VERIFIABLE_RESULT}
+
+## Dependencies
+
+- {CONFIRMED_DEPENDENCY}

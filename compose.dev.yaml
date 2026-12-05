@@ -1,0 +1,21 @@
+services:
+  migrate:
+    build:
+      context: .
+      target: runtime
+
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      TAIGA_MCP_ENVIRONMENT: development
+      PYTHONPATH: /app/src
+      TAIGA_MCP_LOG_LEVEL: DEBUG
+    volumes:
+      - ./src:/app/src:ro
+    entrypoint: []
+    command:
+      - /bin/sh
+      - -c
+      - exec uvicorn taiga_mcp.main:app --host 0.0.0.0 --port 8000 --reload --no-access-log
