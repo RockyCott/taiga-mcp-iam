@@ -10,7 +10,7 @@ def require_scope(actor: ActorIdentity, scope: str) -> None:
     """Require a scope without trusting any tool argument for authorization."""
 
     if scope not in actor.scopes:
-        raise InsufficientScope(f"Se requiere el alcance OAuth: {scope}")
+        raise InsufficientScope(f"Required OAuth scope: {scope}")
 
 
 def looks_like_duplicate(subject: str, existing_subjects: list[str]) -> bool:

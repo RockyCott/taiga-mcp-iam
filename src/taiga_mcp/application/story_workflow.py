@@ -19,15 +19,31 @@ _SECTION_ORDER = (
     "acceptance criteria",
     "definition of done",
 )
+_LEGACY_HEADINGS = {
+    "historia de usuario": "user story",
+    "información complementaria": "supplementary information",
+    "requerimientos no funcionales": "non-functional requirements",
+    "requerimientos funcionales": "functional requirements",
+    "detalles técnicos": "technical details",
+    "modelo de datos": "data model",
+    "criterios de aceptación": "acceptance criteria",
+    "definición de hecho": "definition of done",
+}
 _REQUIRED_SECTIONS = (
     "user story",
     "functional requirements",
     "acceptance criteria",
     "definition of done",
 )
-_PLACEHOLDER = re.compile(r"\{[^{}]+\}|URL_FOR_[A-Z_]+|missing_information", re.IGNORECASE)
+_PLACEHOLDER = re.compile(
+    r"\{[^{}]+\}|URL_(?:FOR|DE)_[A-Z_]+|missing_information|información_faltante",
+    re.IGNORECASE,
+)
 _HEADING = re.compile(r"^##\s+(?:[^\w\s]+\s*)?(.+?)\s*$", re.MULTILINE)
-_URL_LINK = re.compile(r"\[Related (image|file)\]\(([^)]+)\)", re.IGNORECASE)
+_URL_LINK = re.compile(
+    r"\[(Related image|Related file|Imagen asociada|Archivo asociad[oa])\]\(([^)]+)\)",
+    re.IGNORECASE,
+)
 _SECRET = re.compile(
     r"(?im)^\s*(?:[-*]\s*)?(?:\*\*)?(contraseña|password|token|access[_ -]?token|secret)(?:\*\*)?\s*:\s*\S+"
 )
@@ -82,7 +98,9 @@ def prepare_user_story(request: UserStoryPreparationInput) -> dict[str, Any]:
                 {"field": field, "question": f"What is the valid HTTP(S) URL for {field}?"}
             )
     source = request.source.casefold()
-    if not request.image_url and any(term in source for term in ("image", "screenshot", "mockup")):
+    if not request.image_url and any(
+        term in source for term in ("image", "screenshot", "mockup", "imagen", "captura")
+    ):
         missing_required.append(
             {
                 "field": "image_url",
@@ -90,7 +108,14 @@ def prepare_user_story(request: UserStoryPreparationInput) -> dict[str, Any]:
             }
         )
     if not request.file_url and any(
-        term in source for term in ("attachment", "attached file", "related file")
+        term in source
+        for term in (
+            "attachment",
+            "attached file",
+            "related file",
+            "archivo adjunto",
+            "archivo asociado",
+        )
     ):
         missing_required.append(
             {
@@ -204,9 +229,14 @@ def prepare_user_story(request: UserStoryPreparationInput) -> dict[str, Any]:
 def validate_user_story(description: str, subject: str | None = None) -> dict[str, Any]:
     """Check structure, safety and syntax. Domain review remains a separate step."""
 
-    normalized = description.casefold()
-    headings = [match.group(1).strip().casefold() for match in _HEADING.finditer(description)]
-    present = [section for section in _SECTION_ORDER if any(section in item for item in headings)]
+    normalized = description.casefold().replace("**", "")
+    heading_matches = list(_HEADING.finditer(description))
+    headings = [match.group(1).strip().casefold() for match in heading_matches]
+    present = [
+        section
+        for heading in headings
+        if (section := _LEGACY_HEADINGS.get(heading, heading)) in _SECTION_ORDER
+    ]
     missing = [section for section in _REQUIRED_SECTIONS if section not in present]
     errors: list[dict[str, str]] = [
         {
@@ -226,7 +256,6 @@ def validate_user_story(description: str, subject: str | None = None) -> dict[st
                 "message": "Applicable sections are out of template order.",
             }
         )
-    heading_matches = list(_HEADING.finditer(description))
     for index, match in enumerate(heading_matches):
         end = (
             heading_matches[index + 1].start()
@@ -270,7 +299,12 @@ def validate_user_story(description: str, subject: str | None = None) -> dict[st
                 "message": "The content may contain a credential or secret.",
             }
         )
-    for part in ("as ", "i want to ", "so that "):
+    narrative = (
+        ("como ", "quiero ", "para ")
+        if "historia de usuario" in headings
+        else ("as ", "i want to ", "so that ")
+    )
+    for part in narrative:
         if part not in normalized:
             errors.append(
                 {
@@ -285,9 +319,9 @@ def validate_user_story(description: str, subject: str | None = None) -> dict[st
                 "message": "Functional requirements must include a numbered, verifiable list.",
             }
         )
-    scenario_count = len(re.findall(r"(?im)^###\s+scenario\s+\d+", description))
+    scenario_count = len(re.findall(r"(?im)^###\s+(?:scenario|escenario)\s+\d+", description))
     for keyword in ("given", "when", "then"):
-        count = len(re.findall(rf"(?im)^\*\*{keyword}\*\*\s+\S", description))
+        count = len(re.findall(rf"(?im)^(?:\s*[-*]\s+)?\*\*{keyword}\*\*\s+\S", description))
         if scenario_count == 0 or count != scenario_count:
             errors.append(
                 {

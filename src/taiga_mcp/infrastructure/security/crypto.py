@@ -31,7 +31,7 @@ class CredentialCipher:
     def __init__(self, comma_separated_keys: str) -> None:
         keys = [item.strip().encode() for item in comma_separated_keys.split(",") if item.strip()]
         if not keys:
-            raise ValueError("Se requiere al menos una clave de cifrado Fernet")
+            raise ValueError("At least one Fernet encryption key is required")
         self._fernet = MultiFernet([Fernet(key) for key in keys])
 
     def encrypt(self, credentials: TaigaCredentials) -> str:

@@ -29,7 +29,7 @@ def current_actor(services: ApplicationServices) -> ActorIdentity:
 
     if token is None:
         if services.settings.auth_required:
-            raise ToolError("Se requiere un token de acceso autenticado")
+            raise ToolError("A verified access token is required")
 
         return ActorIdentity(
             provider_subject="local-development",

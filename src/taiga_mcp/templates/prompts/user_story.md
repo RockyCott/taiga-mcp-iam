@@ -6,9 +6,21 @@
 
 {CONFIRMED_CONTEXT}
 
+## 🧩 Non-functional requirements
+
+- {CONFIRMED_CONSTRAINT}
+
 ## ⚙️ Functional requirements
 
 1. {CONFIRMED_REQUIREMENT}
+
+## 🛠️ Technical details
+
+{IMPLEMENTATION_DETAILS}
+
+## 📋 Data model
+
+{RELEVANT_DATA_MODEL}
 
 ## 📋✅ Acceptance criteria
 

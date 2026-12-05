@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import re
+
 import pytest
 
+from taiga_mcp.application.prompt_registry import prompt_registry
 from taiga_mcp.application.story_workflow import (
     enforce_story_content_safety,
     prepare_user_story,
@@ -125,3 +128,38 @@ def test_validation_reports_empty_sections_and_checked_definition_of_done() -> N
 
     assert "empty_section" in {item["code"] for item in result["formatting_problems"]}
     assert "completed_definition_of_done" in {item["code"] for item in result["warnings"]}
+
+
+def test_public_story_template_validates_when_completed() -> None:
+    template = prompt_registry.details("write_user_story")["template"]
+    draft = re.sub(r"\{[^{}]+}", "confirmed example", template)
+    assert validate_user_story(draft)["ready"] is True
+
+
+def test_legacy_story_and_its_link_semantics_are_preserved() -> None:
+    draft = """## Historia de usuario
+
+Como usuario
+quiero abrir el reporte
+para conservar una copia.
+
+## Requerimientos funcionales
+
+1. El usuario puede descargar el reporte.
+[Imagen asociada](https://example.test/report.png)
+
+## Criterios de aceptación
+
+### Escenario 01: Descargar el reporte
+
+**Given** el reporte está disponible
+**When** el usuario solicita la descarga
+**Then** se entrega el reporte
+
+## Definición de hecho
+
+- [ ] Verificar la descarga
+"""
+    assert validate_user_story(draft)["ready"] is True
+    with pytest.raises(InputValidationError, match="valid HTTP"):
+        enforce_story_content_safety(draft.replace("https://example.test/report.png", "report.png"))
