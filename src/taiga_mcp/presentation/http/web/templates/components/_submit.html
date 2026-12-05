@@ -1,0 +1,9 @@
+{% from "components/_icon.html" import icon %}
+
+{% macro submit(label, busy_label, symbol="arrow") -%}
+<button class="button button-primary" type="submit" data-submit data-busy-label="{{ busy_label }}">
+  <span data-button-label>{{ label }}</span>
+  {{ icon(symbol) }}
+</button>
+<span class="sr-only" role="status" data-submit-status></span>
+{%- endmacro %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "components/_icon.html" import icon %}
+{% block page_layout %}outcome-layout{% endblock %}
+
+{% block content %}
+<section class="surface outcome-card" aria-labelledby="outcome-title">
+  <header class="outcome-heading">
+    <span class="icon-tile {% block outcome_tone %}icon-tile-success{% endblock %}" aria-hidden="true">
+      {% block outcome_icon %}{{ icon("check") }}{% endblock %}
+    </span>
+    <h1 id="outcome-title">{% block outcome_title %}{% endblock %}</h1>
+    <p>{% block outcome_lead %}{% endblock %}</p>
+  </header>
+  {% block outcome_details %}{% endblock %}
+</section>
+{% endblock %}

@@ -1,0 +1,221 @@
+/* Keep Swagger UI's existing vendor styles and behavior. Map its published
+   stylesheet classes here so vendor-specific rules stay out of the app UI. */
+@import url("https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css");
+@import url("bloom.css");
+
+body {
+  margin: 0;
+  background: var(--bloom-background);
+}
+
+.swagger-ui,
+.swagger-ui .info .title,
+.swagger-ui .opblock-tag,
+.swagger-ui .opblock .opblock-summary-description,
+.swagger-ui .opblock .opblock-section-header h4,
+.swagger-ui .responses-inner h4,
+.swagger-ui .responses-inner h5,
+.swagger-ui table thead tr td,
+.swagger-ui table thead tr th,
+.swagger-ui .response-col_status,
+.swagger-ui .parameter__name,
+.swagger-ui .model-title,
+.swagger-ui .model,
+.swagger-ui .tab li,
+.swagger-ui .dialog-ux .modal-ux-header h3 {
+  color: var(--bloom-on-surface);
+  font-family: var(--bloom-font-body);
+}
+
+.swagger-ui .wrapper {
+  box-sizing: border-box;
+  max-inline-size: var(--bloom-content-max);
+  padding-inline: var(--bloom-gutter);
+}
+
+.swagger-ui .info {
+  margin-block: var(--bloom-space-10) var(--bloom-space-6);
+}
+
+.swagger-ui .info .title {
+  font: 700 var(--bloom-text-title)/1.25 var(--bloom-font-heading);
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+
+.swagger-ui .info .title small,
+.swagger-ui .info .title small.version-stamp {
+  background: var(--bloom-neutral-container);
+}
+
+.swagger-ui .info .title small pre {
+  color: var(--bloom-neutral);
+}
+
+.swagger-ui a,
+.swagger-ui .info a {
+  color: var(--bloom-primary);
+  text-underline-offset: .15em;
+}
+
+.swagger-ui .opblock-tag {
+  border-color: var(--bloom-outline-variant);
+  font-size: var(--bloom-text-section);
+}
+
+.swagger-ui .opblock.opblock-get,
+.swagger-ui .opblock.opblock-post {
+  margin-block-end: var(--bloom-space-2);
+  overflow: clip;
+  border: 1px solid var(--bloom-outline-variant);
+  border-radius: var(--bloom-radius-md);
+  background: var(--bloom-surface);
+  box-shadow: var(--bloom-shadow-0);
+}
+
+.swagger-ui .opblock:is(.opblock-get, .opblock-post) .opblock-summary {
+  min-block-size: 2.75rem;
+  padding-inline: var(--bloom-space-2);
+  border-color: var(--bloom-outline-variant);
+}
+
+.swagger-ui .opblock-summary:hover {
+  background: var(--bloom-surface-low);
+}
+
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: var(--bloom-info-container);
+  color: var(--bloom-info);
+}
+
+.swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background: var(--bloom-primary-container);
+  color: var(--bloom-on-primary-container);
+}
+
+.swagger-ui .opblock .opblock-summary-method {
+  min-inline-size: 3.25rem;
+  border-radius: var(--bloom-radius-sm);
+  font-size: var(--bloom-text-compact);
+  text-shadow: none;
+}
+
+.swagger-ui .opblock .opblock-summary-path {
+  min-inline-size: 0;
+  color: var(--bloom-on-surface);
+  font: 600 var(--bloom-text-compact)/1.5 var(--bloom-font-code);
+  overflow-wrap: anywhere;
+}
+
+.swagger-ui .opblock-summary-path a {
+  display: inline-flex;
+  min-block-size: 1.5rem;
+  align-items: center;
+}
+
+.swagger-ui .opblock .opblock-section-header,
+.swagger-ui section.models .model-container,
+.swagger-ui .model-box {
+  background: var(--bloom-surface-low);
+  box-shadow: none;
+}
+
+.swagger-ui section.models {
+  border-color: var(--bloom-outline-variant);
+  border-radius: var(--bloom-radius-lg);
+  background: var(--bloom-surface);
+}
+
+.swagger-ui .model-title,
+.swagger-ui .json-schema-2020-12 {
+  overflow-wrap: anywhere;
+}
+
+.swagger-ui .json-schema-2020-12 {
+  background: var(--bloom-surface-low);
+}
+
+.swagger-ui .json-schema-2020-12-expand-deep-button,
+.swagger-ui .json-schema-2020-12-expand-deep-button:hover {
+  background: var(--bloom-surface-high);
+  color: var(--bloom-on-surface-variant);
+}
+
+.swagger-ui .btn,
+.swagger-ui select,
+.swagger-ui input[type="text"],
+.swagger-ui input[type="password"],
+.swagger-ui textarea {
+  min-block-size: 2.75rem;
+  border: 1px solid var(--bloom-outline);
+  border-radius: var(--bloom-radius-md);
+  background: var(--bloom-surface);
+  color: var(--bloom-on-surface);
+  font-family: var(--bloom-font-body);
+  box-shadow: none;
+}
+
+.swagger-ui .btn.execute,
+.swagger-ui .btn.authorize {
+  border-color: var(--bloom-primary);
+  background: var(--bloom-primary);
+  color: var(--bloom-on-primary);
+}
+
+.swagger-ui .btn.authorize svg {
+  fill: currentColor;
+}
+
+.swagger-ui .btn:hover {
+  background-color: var(--bloom-surface-high);
+  box-shadow: none;
+}
+
+.swagger-ui .btn:is(.execute, .authorize):hover {
+  background-color: var(--bloom-primary-hover);
+}
+
+.swagger-ui .btn:is(.execute, .authorize):active {
+  background-color: var(--bloom-primary-pressed);
+}
+
+.swagger-ui .btn:disabled {
+  border-color: var(--bloom-outline-variant);
+  background: var(--bloom-disabled-container);
+  color: var(--bloom-on-disabled);
+  opacity: 1;
+}
+
+.swagger-ui :focus-visible {
+  outline: var(--bloom-outline-focus);
+  outline-offset: 2px;
+}
+
+.swagger-ui .opblock-summary :focus-visible {
+  outline-offset: -2px;
+}
+
+.swagger-ui .dialog-ux .backdrop-ux {
+  background: var(--bloom-scrim);
+}
+
+.swagger-ui .dialog-ux .modal-ux {
+  box-sizing: border-box;
+  max-inline-size: min(35rem, calc(100% - 2 * var(--bloom-gutter)));
+  border: 1px solid var(--bloom-outline-variant);
+  border-radius: var(--bloom-radius-xl);
+  background: var(--bloom-surface);
+  box-shadow: var(--bloom-shadow-3);
+}
+
+@media (max-width: 40rem) {
+  .swagger-ui .opblock .opblock-summary-description {
+    flex-basis: 100%;
+    padding-inline-start: 0;
+  }
+
+  .swagger-ui .responses-wrapper,
+  .swagger-ui .parameters-container {
+    overflow-x: auto;
+  }
+}

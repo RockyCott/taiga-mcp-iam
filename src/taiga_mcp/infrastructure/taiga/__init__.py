@@ -1,0 +1,1 @@
+"""Taiga REST adapter."""

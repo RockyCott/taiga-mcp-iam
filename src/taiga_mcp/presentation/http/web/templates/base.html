@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="bloom">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{% block title %}{% endblock %} · Taiga MCP IAM</title>
+    <link rel="stylesheet" href="{{ url_for('portal-static', path='css/bloom.css').path }}" />
+    <link rel="stylesheet" href="{{ url_for('portal-static', path='css/portal.css').path }}" />
+    <script src="{{ url_for('portal-static', path='js/portal.js').path }}" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="app-bar">
+      <div class="shell app-bar-inner">
+        {% include "components/_brand.html" %}
+      </div>
+    </header>
+
+    <main class="shell page-content {% block page_layout %}{% endblock %}" id="main-content" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="shell">
+      <p class="footer-credit">Built by Sevani.</p>
+    </footer>
+  </body>
+</html>
+
+<!--
+  To those who carry this work forward:
+
+  May we keep our curiosity,
+  the humility to change our minds,
+  and the kindness to treat others well.
+
+  Code changes.
+  How we help people endures.
+
+  With care, Sevani. ♥
+-->

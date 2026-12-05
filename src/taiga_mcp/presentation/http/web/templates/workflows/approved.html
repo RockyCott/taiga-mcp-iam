@@ -1,0 +1,17 @@
+{% extends "outcome.html" %}
+{% block title %}Plan approved{% endblock %}
+{% block outcome_title %}Plan approved{% endblock %}
+{% block outcome_lead %}
+Approval recorded. The plan is ready to execute in Taiga.
+{% endblock %}
+
+{% block outcome_details %}
+<dl class="plan-reference">
+  <dt>Plan reference</dt>
+  <dd><code>{{ plan_id }}</code></dd>
+</dl>
+<div class="outcome-details">
+  <h2>Return to your conversation</h2>
+  <p>Give this reference to your assistant and ask it to execute the approved plan.</p>
+</div>
+{% endblock %}
