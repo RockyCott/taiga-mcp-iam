@@ -1,5 +1,13 @@
 # Taiga MCP IAM
 
+<p align="center">
+  <img
+    src="docs/assets/taiga-mcp-iam.png"
+    alt="Taiga MCP IAM - AI assistants connected to Taiga"
+    width="100%"
+  />
+</p>
+
 **Use Taiga from your assistant, with the same project access you have in Taiga.**
 
 Connect an MCP client to Taiga to explore projects, find the right assignee,
